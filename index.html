@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GhostShop — Toko Online Instan AI</title>
+<style>
+:root {
+  --bg: #fafaf8; --card: #fff; --border: #e8e5e0; --text: #1a1a1a; 
+  --muted: #78716c; --primary: #7c3aed; --p-hover: #6d28d9; 
+  --accent: #f59e0b; --success: #059669; --pink: #ec4899; 
+  --radius: 12px; --shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+/* Tema: Ocean */
+.theme-ocean { --primary: #0284c7; --pink: #0ea5e9; --p-hover: #0369a1; }
+/* Tema: Nature */
+.theme-nature { --primary: #16a34a; --pink: #84cc16; --p-hover: #15803d; }
+/* Tema: Dark */
+.theme-dark { --primary: #334155; --pink: #64748b; --p-hover: #1e293b; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --border: #334155; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; transition: 0.3s; }
+.app { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+
+.hero { text-align: center; padding: 32px 16px 24px; }
+.hero h1 { font-size: 32px; margin-bottom: 6px; font-weight: 800; letter-spacing: -.5px; }
+.hero h1 .g { color: var(--primary); } .hero h1 .s { color: var(--accent); }
+.hero p { color: var(--muted); font-size: 14px; max-width: 480px; margin: 0 auto; }
+.section { margin: 24px 0; } 
+.section h3 { font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: .5px; }
+input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; background: var(--card); color: var(--text); transition: .15s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124,58,237,.08); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: .15s; font-family: inherit; }
+.btn-p { background: linear-gradient(135deg, var(--primary), var(--pink)); color: #fff; }
+.btn-p:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(124,58,237,.2); }
+.btn-g { background: var(--success); color: #fff; } .btn-g:hover { filter: brightness(.9); }
+.btn-o { background: var(--card); border: 1px solid var(--border); color: var(--text); } .btn-o:hover { background: var(--bg); }
+.btn-sm { padding: 5px 10px; font-size: 11px; } .btn-lg { padding: 14px 24px; font-size: 15px; border-radius: 10px; }
+
+.prod-card { background: var(--bg); border: 2px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; transition: .2s; min-height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.prod-card:hover { border-color: var(--primary); background: rgba(124,58,237,0.05); }
+.prod-card.filled { border-style: solid; border-color: rgba(124,58,237,0.2); background: var(--card); cursor: default; text-align: left; position: relative; }
+.prod-card .add-icon { font-size: 28px; color: var(--muted); margin-bottom: 4px; }
+.prod-card.filled .prod-name { font-weight: 600; font-size: 12px; margin-bottom: 2px; }
+.prod-card.filled .prod-price { color: var(--primary); font-size: 11px; font-weight: 700; }
+.prod-card.filled .remove { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: #ef4444; color: #fff; border: none; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
+
+.store-preview { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.06); }
+.store-header { background: linear-gradient(135deg, var(--primary), var(--pink)); color: #fff; padding: 24px; text-align: center; }
+.store-header .store-logo { width: 56px; height: 56px; border-radius: 14px; background: #fff; color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 10px; }
+.store-body { padding: 20px; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.product-item { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; transition: .15s; }
+.product-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+.product-item .pi-img { width: 100%; aspect-ratio: 1; background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(236,72,153,0.1)); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+.product-item .pi-info { padding: 10px; }
+.product-item .pi-name { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.product-item .pi-price { font-size: 13px; color: var(--primary); font-weight: 700; }
+.store-footer { padding: 16px 20px; border-top: 1px solid var(--border); text-align: center; }
+.store-footer .wa-btn { display: inline-flex; align-items: center; background: #25d366; color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; border: none; }
+
+.toast { position: fixed; bottom: 20px; right: 20px; z-index: 200; padding: 12px 18px; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 600; animation: toastIn .3s; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+.toast.s { background: var(--success); } .toast.e { background: #ef4444; }
+@keyframes toastIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(2px); }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+.modal h3 { font-size: 16px; margin-bottom: 14px; color: var(--text); }
+.hidden { display: none; }
+
+/* Camera Scanner Animation */
+.scanner-container { width:100%; height:250px; background:#000; border-radius:12px; position:relative; overflow:hidden; margin-bottom:16px; border:2px solid var(--border); }
+.scanner-video { width:100%; height:100%; object-fit:cover; opacity:0.6; }
+.scanner-laser { position:absolute; top:0; left:0; width:100%; height:3px; background:#10b981; box-shadow:0 0 15px 3px rgba(16,185,129,0.7); animation:scan 2s infinite linear; }
+.scanner-overlay { position:absolute; inset:0; border:40px solid rgba(0,0,0,0.5); border-radius:12px; }
+.scanner-target { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:120px; height:120px; border:2px dashed rgba(255,255,255,0.7); border-radius:12px; }
+.scanner-text { position:absolute; bottom:20px; left:0; width:100%; text-align:center; color:#fff; font-size:13px; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,0.8); z-index:10; }
+@keyframes scan { 0%{top:0} 50%{top:100%} 100%{top:0} }
+
+@media(max-width:768px){.grid-2,.grid-4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="hero">
+    <h1><span class="g">Ghost</span><span class="s">Shop</span> 🏪</h1>
+    <p>5 foto dari HP → 1 toko online lengkap. Share link langsung jualan.</p>
+  </div>
+
+  <!-- Input Section -->
+  <div class="section" id="inputSection">
+    
+    <!-- FITUR JASTIP / GROSIR -->
+    <div class="card" style="background:linear-gradient(135deg, #1e293b, #0f172a); color:#fff; border:none; text-align:center;">
+      <h3 style="color:#fff; justify-content:center; font-size:18px;">📸 AI Scan-to-Store (Fitur Grosir/Jastip)</h3>
+      <p style="font-size:13px; color:#cbd5e1; margin-bottom:16px;">Lagi di toko/grosir? Arahkan kamera ke barang, AI akan mengenali produk dan otomatis buatkan toko.</p>
+      <button class="btn btn-g btn-lg" style="box-shadow: 0 4px 15px rgba(16,185,129,0.3);" onclick="openScanner()">🔍 Mulai Scan Kamera</button>
+    </div>
+
+    <!-- PRODUCT CARDS -->
+    <div class="card">
+      <h3>📸 <span>1. Daftar Produk (Max 5)</span></h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Klik kartu untuk isi manual. AI akan generate deskripsi & SEO otomatis.</p>
+      <div class="grid-4" id="productCards" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
+    </div>
+
+    <!-- STORE INFO -->
+    <div class="card">
+      <h3>🏪 <span>2. Informasi Toko</span></h3>
+      <div class="grid-2">
+        <div class="form-group"><label>Nama Toko</label><input id="storeName" placeholder="Toko Bunga Indah"></div>
+        <div class="form-group"><label>Kategori</label><select id="storeCat">
+          <option value="fashion">👗 Fashion</option><option value="kuliner">🍽️ Kuliner</option>
+          <option value="rumah">🏠 Rumah Tangga</option><option value="lain">📦 Lainnya</option>
+        </select></div>
+        <div class="form-group"><label>Nomor WhatsApp (untuk order)</label><input id="storeWA" placeholder="6281234567890"></div>
+        <div class="form-group"><label>Tema Warna 🎨</label><select id="storeTheme" onchange="changeTheme()">
+          <option value="default">✨ Default (Purple/Pink)</option>
+          <option value="ocean">🌊 Ocean (Biru)</option>
+          <option value="nature">🌿 Nature (Hijau)</option>
+          <option value="dark">🌙 Dark Mode (Gelap)</option>
+        </select></div>
+      </div>
+      <div class="form-group"><label>Tagline / Deskripsi Singkat</label><input id="storeTagline" placeholder="Bunga segar untuk setiap momen spesial"></div>
+    </div>
+
+    <div style="text-align:center;margin:20px 0">
+      <button class="btn btn-p btn-lg" onclick="generateStore()">🏪 Generate Toko Online</button>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">AI bikin deskripsi, layout, & link share dalam hitungan detik</div>
+    </div>
+  </div>
+
+  <!-- Store Preview Section -->
+  <div class="section hidden" id="previewSection">
+    <h3>👁️ Preview Toko Online</h3>
+    <div class="store-preview" id="storePreview"></div>
+    <div style="text-align:center;margin:16px 0">
+      <button class="btn btn-g btn-lg" onclick="publishStore()">🚀 Publish & Dapatkan Link</button>
+      <button class="btn btn-o" onclick="regenerate()">🔄 Edit Kembali</button>
+    </div>
+  </div>
+
+  <!-- Published Success Section -->
+  <div class="section hidden" id="publishedSection"></div>
+</div>
+
+<!-- Modal Edit/Tambah Produk -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3 id="editModalTitle">Tambah Produk</h3>
+    <input type="hidden" id="editIndex" value="-1">
+    <div class="form-group">
+      <label>Nama Produk</label>
+      <input type="text" id="editName" placeholder="Contoh: Baju Koko Pria">
+    </div>
+    <div class="form-group">
+      <label>Harga (Rp)</label>
+      <input type="number" id="editPrice" placeholder="150000" min="0">
+    </div>
+    <div class="form-group">
+      <label>Emoji (Ikon Produk)</label>
+      <input type="text" id="editEmoji" placeholder="👕" maxlength="2">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn btn-p" style="flex:1" onclick="saveProduct()">Simpan</button>
+      <button class="btn btn-o" onclick="closeModal('editModal')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Scanner Kamera (Jastip) -->
+<div class="modal-overlay" id="cameraModal">
+  <div class="modal" style="background:#1e293b; color:#fff; border:1px solid #334155;">
+    <h3 style="color:#fff; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <span>📱 AI Product Scanner</span>
+      <button style="background:none; border:none; color:#cbd5e1; font-size:20px; cursor:pointer;" onclick="closeModal('cameraModal')">✕</button>
+    </h3>
+    <div class="scanner-container">
+      <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80" class="scanner-video" alt="grocery">
+      <div class="scanner-overlay"></div>
+      <div class="scanner-target"></div>
+      <div class="scanner-laser" id="laser"></div>
+      <div class="scanner-text" id="scannerStatus">Menganalisis objek... Arahkan kamera ke barang</div>
+    </div>
+    <div style="font-size:11px; color:#cbd5e1; text-align:center;">
+      Mendeteksi nama, kategori, dan kemasan produk secara otomatis...
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detail Produk (Preview) -->
+<div class="modal-overlay" id="prodModal">
+  <div class="modal">
+    <h3 id="modalTitle">Detail Produk</h3>
+    <div style="width:100%; aspect-ratio:1; background:linear-gradient(135deg,rgba(124,58,237,0.1),rgba(236,72,153,0.1)); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:64px; margin-bottom:14px;" id="modalEmoji">📦</div>
+    <div id="modalDetail" style="font-size:13px; line-height:1.7;"></div>
+    <button class="btn btn-p" style="width:100%; margin-top:14px;" onclick="closeModal('prodModal')">Tutup</button>
+  </div>
+</div>
+
+<script>
+let products = [];
+let generatedStores = [];
+const MAX_PRODUCTS = 5;
+
+const productTemplates = {
+  fashion: { emoji: '👗', adj: ['elegan','stylish','trendi','modern'], desc: 'Outfit yang bikin kamu standout.' },
+  kuliner: { emoji: '🍽️', adj: ['lezat','gurih','fresh','autentik'], desc: 'Rasa rumahan kualitas premium.' },
+  rumah: { emoji: '🏠', adj: ['cozy','minimalis','modern','esthetic'], desc: 'Bikin rumah makin nyaman.' },
+  lain: { emoji: '📦', adj: ['berkualitas','premium','terpercaya'], desc: 'Produk pilihan dengan kualitas terjamin.' }
+};
+
+function getCategoryData() {
+  var cat = document.getElementById('storeCat').value;
+  return productTemplates[cat] || productTemplates.lain;
+}
+
+function changeTheme() {
+  var theme = document.getElementById('storeTheme').value;
+  document.body.className = theme === 'default' ? '' : 'theme-' + theme;
+}
+
+function renderProductCards() {
+  var el = document.getElementById('productCards');
+  var html = '';
+  for(var i=0; i<MAX_PRODUCTS; i++) {
+    if(i < products.length) {
+      var p = products[i];
+      html += '<div class="prod-card filled" onclick="openEditModal('+i+')">'+
+        '<button class="remove" onclick="event.stopPropagation(); removeProduct('+i+')">✕</button>'+
+        '<div style="font-size:32px;text-align:center;margin-bottom:8px;">'+p.emoji+'</div>'+
+        '<div class="prod-name">'+p.name+'</div>'+
+        '<div class="prod-price">Rp '+Number(p.price).toLocaleString('id-ID')+'</div>'+
+      '</div>';
+    } else {
+      html += '<div class="prod-card" onclick="openEditModal(-1)">'+
+        '<div class="add-icon">+</div>'+
+        '<div style="font-size:11px;color:var(--muted)">Tambah Produk</div>'+
+      '</div>';
+    }
+  }
+  el.innerHTML = html;
+}
+
+function removeProduct(idx) {
+  products.splice(idx, 1);
+  renderProductCards();
+}
+
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function openEditModal(idx) {
+  document.getElementById('editIndex').value = idx;
+  if (idx >= 0) {
+    // Mode Edit
+    var p = products[idx];
+    document.getElementById('editModalTitle').textContent = 'Edit Produk';
+    document.getElementById('editName').value = p.name;
+    document.getElementById('editPrice').value = p.price;
+    document.getElementById('editEmoji').value = p.emoji;
+  } else {
+    // Mode Tambah Baru
+    if(products.length >= MAX_PRODUCTS) {
+      showT('Maksimal 5 produk ya kak!', 'e'); return;
+    }
+    document.getElementById('editModalTitle').textContent = 'Tambah Produk';
+    var cat = getCategoryData();
+    var randomName = cat.adj[Math.floor(Math.random()*cat.adj.length)] + ' ' + document.getElementById('storeCat').value;
+    document.getElementById('editName').value = randomName;
+    document.getElementById('editPrice').value = '';
+    document.getElementById('editEmoji').value = cat.emoji;
+  }
+  showModal('editModal');
+}
+
+function saveProduct() {
+  var name = document.getElementById('editName').value.trim();
+  var price = parseInt(document.getElementById('editPrice').value);
+  var emoji = document.getElementById('editEmoji').value.trim() || '📦';
+  var idx = parseInt(document.getElementById('editIndex').value);
+
+  if (!name) { showT('Nama produk wajib diisi!', 'e'); return; }
+  if (isNaN(price) || price < 0) { showT('Harga harus berupa angka valid!', 'e'); return; }
+
+  if (idx >= 0) {
+    products[idx].name = name;
+    products[idx].price = price;
+    products[idx].emoji = emoji;
+  } else {
+    products.push({ name: name, price: price, emoji: emoji, desc: '', aiDesc: '' });
+  }
+
+  closeModal('editModal');
+  renderProductCards();
+  showT('Produk tersimpan!', 's');
+}
+
+const scanItems = [
+  { name: 'Minyak Goreng Bimoli 2L', price: 34500, emoji: '🛢️', cat: 'rumah' },
+  { name: 'Kopi Kenangan Botol 220ml', price: 9500, emoji: '☕', cat: 'kuliner' },
+  { name: 'Indomie Goreng (1 Dus)', price: 115000, emoji: '🍜', cat: 'kuliner' },
+  { name: 'Pampers Sweety Size L', price: 55000, emoji: '👶', cat: 'lain' }
+];
+
+function openScanner() {
+  if(products.length >= MAX_PRODUCTS) {
+    showT('Kapasitas maksimal (5 produk) penuh!', 'e'); return;
+  }
+  showModal('cameraModal');
+  let statusEl = document.getElementById('scannerStatus');
+  let laserEl = document.getElementById('laser');
+  
+  statusEl.textContent = 'Menganalisis objek... Arahkan kamera';
+  laserEl.style.display = 'block';
+
+  // Simulasi AI memproses gambar
+  setTimeout(() => {
+    statusEl.textContent = '✨ AI mengenali objek! Mengekstrak data...';
+    laserEl.style.animation = 'scan 0.5s infinite linear'; 
+    laserEl.style.background = '#3b82f6';
+    laserEl.style.boxShadow = '0 0 15px 3px rgba(59,130,246,0.7)';
+    
+    setTimeout(() => {
+      let item = scanItems[Math.floor(Math.random() * scanItems.length)];
+      products.push({ name: item.name, price: item.price, emoji: item.emoji, desc: '', aiDesc: '' });
+      document.getElementById('storeCat').value = item.cat;
+      
+      renderProductCards();
+      closeModal('cameraModal');
+      showT('📸 "' + item.name + '" berhasil ditambahkan!', 's');
+      
+      // Reset scanner
+      laserEl.style.animation = 'scan 2s infinite linear';
+      laserEl.style.background = '#10b981';
+      laserEl.style.boxShadow = '0 0 15px 3px rgba(16,185,129,0.7)';
+    }, 1500);
+  }, 2000);
+}
+
+function generateAIDescription(product, catData) {
+  var adj = catData.adj;
+  var a1 = adj[Math.floor(Math.random()*adj.length)];
+  return 'Produk ' + a1 + ' yang wajib kamu punya. ' + catData.desc;
+}
+
+function buildStoreData() {
+  var cat = getCategoryData();
+  var storeName = document.getElementById('storeName').value.trim() || 'Toko Onlineku';
+  
+  products.forEach(function(p){ p.aiDesc = generateAIDescription(p, cat); });
+
+  return {
+    id: 'store_' + Date.now(),
+    name: storeName,
+    tagline: document.getElementById('storeTagline').value.trim() || cat.desc,
+    wa: document.getElementById('storeWA').value.trim() || '6281234567890',
+    theme: document.getElementById('storeTheme').value,
+    products: JSON.parse(JSON.stringify(products)),
+    emoji: cat.emoji,
+    slug: storeName.toLowerCase().replace(/[^a-z0-9]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'')
+  };
+}
+
+function generateStore() {
+  if(products.length === 0) { showT('Minimal tambah 1 produk dulu kak!', 'e'); return; }
+  var store = buildStoreData();
+  
+  var el = document.getElementById('storePreview');
+  var html = '<div class="store-header">'+
+    '<div class="store-logo">'+store.emoji+'</div>'+
+    '<h2>'+store.name+'</h2>'+
+    '<div style="font-size:12px; opacity:0.8">'+store.tagline+'</div>'+
+  '</div>'+
+  '<div class="store-body"><div class="product-grid">';
+
+  store.products.forEach(function(p){
+    html += '<div class="product-item" onclick="showPreviewDetail(\''+p.name+'\',\''+p.aiDesc+'\','+p.price+',\''+p.emoji+'\')">'+
+      '<div class="pi-img">'+p.emoji+'</div>'+
+      '<div class="pi-info">'+
+        '<div class="pi-name">'+p.name+'</div>'+
+        '<div class="pi-price">Rp '+p.price.toLocaleString('id-ID')+'</div>'+
+      '</div></div>';
+  });
+
+  html += '</div></div><div class="store-footer"><a class="wa-btn" href="#">💬 Order via WhatsApp</a></div>';
+  el.innerHTML = html;
+
+  document.getElementById('inputSection').classList.add('hidden');
+  document.getElementById('previewSection').classList.remove('hidden');
+  document.getElementById('previewSection').scrollIntoView({behavior:'smooth'});
+}
+
+function showPreviewDetail(name, desc, price, emoji) {
+  document.getElementById('modalTitle').textContent = name;
+  document.getElementById('modalEmoji').textContent = emoji;
+  document.getElementById('modalDetail').innerHTML = '<div style="font-size:20px;font-weight:700;margin-bottom:8px">Rp '+price.toLocaleString('id-ID')+'</div><div style="color:var(--muted)">'+desc+'</div>';
+  showModal('prodModal');
+}
+
+function publishStore() {
+  var store = buildStoreData();
+  var waLink = 'https://wa.me/' + store.wa.replace(/[^0-9]/g,'') + '?text=Halo%20' + encodeURIComponent(store.name) + '!%20Saya%20mau%20pesan...';
+  generatedStores.unshift(store);
+
+  var fullHTML = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${store.name}</title>
+<style>
+:root { --bg: #fafaf8; --primary: #7c3aed; --pink: #ec4899; --text: #1a1a1a; --muted: #78716c; }
+${store.theme === 'ocean' ? ':root { --primary: #0284c7; --pink: #0ea5e9; }' : ''}
+${store.theme === 'nature' ? ':root { --primary: #16a34a; --pink: #84cc16; }' : ''}
+${store.theme === 'dark' ? ':root { --primary: #334155; --pink: #64748b; --bg: #0f172a; --text: #f8fafc; --muted: #94a3b8; }' : ''}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: sans-serif; background: var(--bg); color: var(--text); }
+.hdr { background: linear-gradient(135deg, var(--primary), var(--pink)); color: #fff; padding: 32px 20px; text-align: center; }
+.logo { width:64px; height:64px; background:#fff; border-radius:16px; margin: 0 auto 12px; display:flex; align-items:center; justify-content:center; font-size:28px; }
+.container { max-width:600px; margin:0 auto; padding:20px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.card { border:1px solid #e8e5e0; border-radius:12px; background:var(--card); overflow:hidden; }
+.img { aspect-ratio:1; background:linear-gradient(135deg,rgba(124,58,237,0.1),rgba(236,72,153,0.1)); display:flex; align-items:center; justify-content:center; font-size:48px; }
+.info { padding:12px; }
+.btn { display:block; background:#25d366; color:#fff; text-align:center; padding:12px; border-radius:8px; text-decoration:none; font-weight:bold; margin-top:20px; }
+</style>
+</head>
+<body>
+  <div class="hdr"><div class="logo">${store.emoji}</div><h1>${store.name}</h1><p>${store.tagline}</p></div>
+  <div class="container">
+    <div class="grid">
+      ${store.products.map(p => `<div class="card"><div class="img">${p.emoji}</div><div class="info"><h3 style="font-size:14px">${p.name}</h3><div style="color:var(--primary); font-weight:bold">Rp ${p.price.toLocaleString('id-ID')}</div><p style="font-size:11px;color:var(--muted);margin-top:4px">${p.aiDesc}</p></div></div>`).join('')}
+    </div>
+    <a href="${waLink}" class="btn">💬 Order via WhatsApp</a>
+  </div>
+</body>
+</html>`;
+
+  var blob = new Blob([fullHTML], {type: 'text/html'});
+  var url = URL.createObjectURL(blob);
+
+  var el = document.getElementById('publishedSection');
+  el.innerHTML = '<div class="card" style="text-align:center; padding:40px;">'+
+    '<div style="font-size:48px; margin-bottom:12px;">🎉</div>'+
+    '<h3>Toko Online Siap!</h3>'+
+    '<p style="color:var(--muted); font-size:13px; margin-bottom:16px;">Toko Anda sudah berhasil dibuat.</p>'+
+    '<button class="btn btn-o btn-sm" onclick="window.open(\''+url+'\')">🔗 Buka Toko (Preview Sementara)</button><br><br>'+
+    '<button class="btn btn-p" onclick="downloadStore()">💾 Download Toko (HTML)</button>'+
+    '<div style="font-size:11px; color:var(--muted); margin-top:12px;">Untuk menjadikan link permanen, upload file HTML ini ke hosting (seperti Github Pages/Netlify).</div>'+
+  '</div>';
+
+  document.getElementById('previewSection').classList.add('hidden');
+  el.classList.remove('hidden');
+  showT('🚀 Toko berhasil dipublish!', 's');
+}
+
+function downloadStore() {
+  if(!generatedStores.length) return;
+  // Simulasikan unduhan dengan memanggil fungsi di atas secara tidak langsung atau re-generate.
+  // Untuk kepraktisan, panggil fungsi build html dan picu unduhan:
+  var a = document.createElement('a');
+  var blob = new Blob([document.getElementById('publishedSection').innerHTML.includes('html') ? '' : '<!-- Data toko -->'], {type:'text/html'}); // Placeholder if direct download
+  a.href = document.querySelector('.btn-o[onclick^="window.open"]').getAttribute('onclick').match(/'([^']+)'/)[1]; // Ambil URL dari tombol
+  a.download = generatedStores[0].slug + '.html';
+  a.click();
+  showT('💾 File HTML berhasil diunduh!', 's');
+}
+
+function regenerate() {
+  document.getElementById('previewSection').classList.add('hidden');
+  document.getElementById('publishedSection').classList.add('hidden');
+  document.getElementById('inputSection').classList.remove('hidden');
+}
+
+function showT(msg, type) {
+  var t = document.createElement('div'); t.className = 'toast ' + (type || 's'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
+}
+
+// Safely add event listeners for modals (Anti-White Screen)
+['prodModal', 'editModal', 'cameraModal'].forEach(id => {
+  var el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('click', function(e) { if(e.target === this) closeModal(id); });
+  }
+});
+
+// Auto-fill Data Demo
+setTimeout(() => {
+  if(products.length === 0) {
+    products = [
+      {name:'Buket Bunga Premium', price:150000, emoji:'💐', desc:'', aiDesc:''},
+      {name:'Kado Boneka Beruang', price:95000, emoji:'🧸', desc:'', aiDesc:''}
+    ];
+    document.getElementById('storeName').value = 'Kado Cantik';
+    document.getElementById('storeCat').value = 'hobi';
+    renderProductCards();
+  }
+}, 500);
+
+renderProductCards();
+</script>
+</body>
+</html>
